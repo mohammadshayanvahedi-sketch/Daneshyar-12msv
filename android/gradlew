@@ -1,0 +1,38 @@
+
+#!/usr/bin/env sh
+# Lightweight Gradle bootstrapper for CI environments without a wrapper JAR.
+set -eu
+
+GRADLE_VERSION="9.3.1"
+GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+DIST_ROOT="$GRADLE_USER_HOME/manual"
+DIST_DIR="$DIST_ROOT/gradle-$GRADLE_VERSION"
+GRADLE_BIN="$DIST_DIR/bin/gradle"
+
+if [ ! -x "$GRADLE_BIN" ]; then
+  mkdir -p "$DIST_ROOT"
+  ARCHIVE="$DIST_ROOT/gradle-$GRADLE_VERSION-bin.zip"
+  TMP_DIR="$DIST_ROOT/.gradle-$GRADLE_VERSION-tmp"
+  if [ ! -f "$ARCHIVE" ]; then
+    if command -v curl >/dev/null 2>&1; then
+      curl -fL --retry 3 \
+        "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" \
+        -o "$ARCHIVE"
+    else
+      echo "curl is required to download Gradle." >&2
+      exit 1
+    fi
+  fi
+  rm -rf "$TMP_DIR"
+  mkdir -p "$TMP_DIR"
+  if ! command -v unzip >/dev/null 2>&1; then
+    echo "unzip is required to install Gradle." >&2
+    exit 1
+  fi
+  unzip -q "$ARCHIVE" -d "$TMP_DIR"
+  rm -rf "$DIST_DIR"
+  mv "$TMP_DIR/gradle-$GRADLE_VERSION" "$DIST_DIR"
+  rm -rf "$TMP_DIR"
+fi
+
+exec "$GRADLE_BIN" "$@"

@@ -1,0 +1,32 @@
+name: Build Admin Web Preview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/admin-web/**'
+      - '.github/workflows/build-web.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/admin-web/**'
+      - '.github/workflows/build-web.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/admin-web/package.json
+      - name: Install dependencies
+        run: npm install
+      - name: Build web preview
+        run: npm run build

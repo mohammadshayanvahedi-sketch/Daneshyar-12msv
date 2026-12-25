@@ -1,0 +1,19 @@
+.dart_tool/
+.packages
+.pub-cache/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+.vscode/
+*.iml
+.DS_Store
+local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Next.js admin web preview
+apps/admin-web/node_modules/
+apps/admin-web/.next/
+apps/admin-web/out/

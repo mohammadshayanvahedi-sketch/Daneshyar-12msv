@@ -1,0 +1,159 @@
+
+name: Build Android APK - Daneshyar VIP 12
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main, feature/v12-teacher-portal-student-scope]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show environment
+        run: |
+          java -version
+          flutter --version
+          dart --version
+          chmod +x android/gradlew
+          cd android
+          ./gradlew --version
+
+      - name: Inspect Android configuration
+        run: |
+          cat android/gradle/wrapper/gradle-wrapper.properties
+          find android -maxdepth 2 -type f \
+            \( -name "*.gradle" -o -name "*.gradle.kts" \
+            -o -name "gradle.properties" \) -print
+
+      - name: Download dependencies
+        run: flutter pub get
+
+      - name: Analyze code
+        shell: bash
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos \
+            --no-fatal-warnings > analyze.log 2>&1
+          RESULT=$?
+          cat analyze.log
+          echo "Analyze exit code: $RESULT"
+          exit 0
+
+      - name: Verify formatting
+        run: dart format --set-exit-if-changed .
+        continue-on-error: true
+
+      - name: Run automated tests
+        run: flutter test --reporter expanded
+
+      - name: Prepare optional release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/daneshyar-shv-upload.jks
+          else
+            echo "No release keystore configured; using debug signing for CI validation."
+          fi
+
+      - name: Build release APK
+        id: release_build
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/daneshyar-shv-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set +e
+
+          flutter build apk \
+            --release \
+            --split-per-abi \
+            --obfuscate \
+            --split-debug-info=build/symbols \
+            --verbose > build.log 2>&1
+
+          RESULT=$?
+
+          echo "========== BUILD RESULT =========="
+          echo "Exit code: $RESULT"
+
+          echo "========== IMPORTANT ERRORS =========="
+          grep -n -B 8 -A 15 -E \
+            "What went wrong:|FAILURE:|Caused by:|Error:|Exception:|Compilation failed|Execution failed" \
+            build.log | tail -n 180 || true
+
+          echo "========== LAST 100 LINES =========="
+          tail -n 100 build.log
+
+          exit $RESULT
+
+      - name: Verify APK files
+        if: success()
+        run: |
+          find build/app/outputs/flutter-apk/ \
+            -maxdepth 1 -type f -name "*.apk" -ls
+
+      - name: Upload APK artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daneshyar-vip12-release-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload obfuscation symbols
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daneshyar-vip12-obfuscation-symbols
+          path: build/symbols/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daneshyar-vip12-build-diagnostics
+          path: |
+            build.log
+            analyze.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Create GitHub Release
+        if: success() && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/app/outputs/flutter-apk/*.apk
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

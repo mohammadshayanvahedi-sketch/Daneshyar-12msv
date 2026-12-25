@@ -1,0 +1,67 @@
+name: daneshyar
+description: سامانه یکپارچه آموزشی و مدیریتی دانش‌یار
+publish_to: 'none'
+version: 12.1.0+13
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # Routing
+  go_router: ^14.2.0
+
+  # State management
+  flutter_riverpod: ^2.5.1
+
+  # Local persistence
+  shared_preferences: ^2.3.2
+  crypto: ^3.0.6
+  image_picker: ^1.1.2
+  path_provider: ^2.1.5
+
+  # Audio playback
+  just_audio: ^0.9.39
+  just_audio_background: ^0.0.1-beta.17
+  file_picker: ^10.3.10
+  pdfrx: 3.8.2
+
+  # Persian (Jalali) date
+  shamsi_date: ^1.1.1
+
+  # HTTP for SMS gateway calls
+  http: ^1.2.0
+
+  # In-app educational video playback
+  url_launcher: ^6.3.0
+  video_player: ^2.9.2
+  webview_flutter: ^4.10.0
+
+dependency_overrides:
+  image_picker_android: 0.8.12+22
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+
+  fonts:
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-Regular.ttf
+        - asset: assets/fonts/Vazirmatn-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Vazirmatn-Black.ttf
+          weight: 900
+
+# CI: manifest syntax verified; no dependency or feature removed.

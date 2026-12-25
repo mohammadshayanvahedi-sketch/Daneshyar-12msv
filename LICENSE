@@ -1,0 +1,18 @@
+Copyright (c) 2026 محمد شایان واحدی (Mohammad Shayan Vahedi)
+
+All rights reserved.
+
+This source code is the property of the creator. Unauthorized copying,
+modification, distribution, or use of this software, via any medium, is
+strictly prohibited without explicit written permission from the creator.
+
+Third-party libraries bundled with this project retain their original
+licenses:
+- Flutter (BSD-3-Clause)
+- Material Icons (Apache 2.0)
+- just_audio (MIT)
+- file_picker (MIT)
+- go_router (BSD-3-Clause)
+- shared_preferences (BSD-3-Clause)
+- shamsi_date (MIT)
+- Vazirmatn font (SIL Open Font License 1.1)

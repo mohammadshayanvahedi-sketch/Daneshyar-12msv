@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launcher foreground: a stylized "spark" / star icon drawn as a vector.
+  White on the navy background; matches the in-app auto_awesome icon.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF9B7BFF"
+        android:pathData="M54,30 L60,46 L78,52 L60,58 L54,78 L48,58 L30,52 L48,46 Z"/>
+    <path
+        android:fillColor="#FF4CD7FF"
+        android:pathData="M74,30 L77,38 L85,41 L77,44 L74,52 L71,44 L63,41 L71,38 Z"/>
+</vector>
