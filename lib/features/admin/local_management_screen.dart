@@ -831,6 +831,7 @@ class StudentToolsScreen extends StatefulWidget {
   @override State<StudentToolsScreen> createState() => _StudentToolsScreenState();
 }
 class _StudentToolsScreenState extends State<StudentToolsScreen> {
+  String _schoolScope = '';
   String studentClass = '';
   String parentChildName = '';
   String parentChildClass = '';
@@ -840,7 +841,7 @@ class _StudentToolsScreenState extends State<StudentToolsScreen> {
     ('attendance','وضعیت حضور و غیاب',Icons.fact_check_rounded),('chat','پیام به مدیر',Icons.chat_rounded),
   ];
   @override void initState() { super.initState(); _loadClass(); }
-  Future<void> _loadClass() async { final p = await SharedPreferences.getInstance(); if (mounted) setState(() => studentClass = p.getString(_schoolScope.isEmpty ? 'v5_student_class' : 'v5_student_class_$_schoolScope') ?? ''); }
+  Future<void> _loadClass() async { final p = await SharedPreferences.getInstance(); _schoolScope = p.getString('daneshyar_vip12_active_school_id') ?? ''; if (mounted) setState(() => studentClass = p.getString(_schoolScope.isEmpty ? 'v5_student_class' : 'v5_student_class_$_schoolScope') ?? ''); }
   Future<void> _chooseClass() async {
     final c = TextEditingController(text: studentClass);
     final value = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(title: const Text('کلاس من'), content: TextField(controller: c, textDirection: TextDirection.rtl, decoration: const InputDecoration(hintText: 'مثلاً ۱۰ تجربی ۱')), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('لغو')), TextButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('ذخیره'))]));
