@@ -21,11 +21,23 @@ void main() {
       schoolName: 'دبیرستان نمونه',
       managerName: 'مدیر مدرسه',
       username: 'school-admin',
-      code: 'SCH-654321',
     );
-    expect(await directory.authenticate('school_manager', 'school-admin', 'SCH-654321', schoolName: 'دبیرستان نمونه'), isNotNull);
-    expect(await directory.authenticate('school_manager', 'school-admin', 'SCH-654321', schoolName: 'مدرسه دیگر'), isNull);
-    expect(await directory.authenticate('school_manager', 'another-user', 'SCH-654321', schoolName: 'دبیرستان نمونه'), isNull);
+    final code = await directory.createSchool(schoolName: 'مدرسه دوم', managerName: 'مدیر دوم', username: 'school-admin-2');
+    expect(code, matches(RegExp(r'^\\d{8}
+  });
+
+  test('student greeting can be changed locally', () async {
+    final directory = OfflineSchoolDirectory();
+    await directory.saveStudentMessages(welcome: 'سلام دانش‌آموز', motivation: 'ادامه بده');
+    final messages = await directory.studentMessages();
+    expect(messages['welcome'], 'سلام دانش‌آموز');
+    expect(messages['motivation'], 'ادامه بده');
+  });
+}
+)));
+    expect(await directory.authenticate('school_manager', 'school-admin', code, schoolName: 'دبیرستان نمونه'), isNotNull);
+    expect(await directory.authenticate('school_manager', 'school-admin', code, schoolName: 'مدرسه دیگر'), isNull);
+    expect(await directory.authenticate('school_manager', 'another-user', code, schoolName: 'دبیرستان نمونه'), isNull);
   });
 
   test('student greeting can be changed locally', () async {
