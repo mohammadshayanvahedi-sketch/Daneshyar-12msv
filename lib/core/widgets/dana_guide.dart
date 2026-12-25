@@ -39,6 +39,15 @@ class _DanaGuideState extends State<DanaGuide> {
     }
   }
 
+  String get _roleTip => switch (widget.role) {
+    'student' => 'برای شروع، از کارت درس‌ها وارد فصل شو؛ ابزارهای مطالعه هم در دسترسی سریع هستند.',
+    'teacher' => 'از فهرست کلاس‌ها شروع کن؛ سپس محتوا، تکلیف و حضور و غیاب کلاس خودت را مدیریت کن.',
+    'deputy' => 'گزارش‌های حضور و غیاب را بررسی کن و موارد نیازمند تأیید را از بخش مربوطه پیگیری کن.',
+    'school_manager' => 'ابتدا اطلاعات مدرسه و کلاس‌ها را تکمیل کن؛ بعد حساب معلم‌ها و دسترسی‌ها را بساز.',
+    'organization_manager' || 'admin' => 'از بخش مدارس و مدیران، مدرسه بساز و برای هر مدیر نام کاربری و کد پرسنلی جدا صادر کن.',
+    _ => 'از کارت‌های هر بخش استفاده کن؛ راهنماهای همان صفحه مسیر انجام کار را نشان می‌دهند.',
+  };
+
   @override
   Widget build(BuildContext context) {
     final look = _look;
@@ -71,6 +80,12 @@ class _DanaGuideState extends State<DanaGuide> {
           ]),
           const SizedBox(height: 5),
           Text(widget.message, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.55)),
+          const SizedBox(height: 7),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.touch_app_rounded, size: 15, color: look.color),
+            const SizedBox(width: 5),
+            Expanded(child: Text(_roleTip, style: TextStyle(fontSize: 11, color: look.color.withOpacity(.95), height: 1.45))),
+          ]),
         ]),
       ),
     ));
