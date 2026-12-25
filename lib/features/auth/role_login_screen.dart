@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
@@ -50,6 +51,13 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
     if (result.success) {
       if (account != null) {
         await ref.read(displayNameProvider.notifier).set(account['name'].toString());
+        final prefs = await SharedPreferences.getInstance();
+        final schoolId = account['schoolId']?.toString() ?? '';
+        if (schoolId.isEmpty) {
+          await prefs.remove('daneshyar_vip12_active_school_id');
+        } else {
+          await prefs.setString('daneshyar_vip12_active_school_id', schoolId);
+        }
       }
       ref.read(adminAuthedProvider.notifier).state = true;
       await ref.read(roleProvider.notifier).setRole(widget.role);
