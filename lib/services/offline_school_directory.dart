@@ -50,7 +50,7 @@ class OfflineSchoolDirectory {
     return 'مدیر مجموعه ساخته شد.';
   }
 
-  Future<Map<String, dynamic>?> authenticate(String role, String username, String code) async {
+  Future<Map<String, dynamic>?> authenticate(String role, String username, String code, {String schoolName = ''}) async {
     final data = await _read();
     if (role == 'organization_manager') {
       final item = data['organization'];
@@ -67,6 +67,7 @@ class OfflineSchoolDirectory {
       if (manager is! Map) continue;
       final row = Map<String, dynamic>.from(manager);
       if (row['username'] != username.trim()) continue;
+      if (school['name'].toString().trim().toLowerCase() != schoolName.trim().toLowerCase()) continue;
       if (_hash(code.trim(), row['salt'].toString()) != row['hash']) continue;
       return {'name': row['name'], 'username': row['username'], 'schoolId': school['id'], 'schoolName': school['name'], 'role': role};
     }
