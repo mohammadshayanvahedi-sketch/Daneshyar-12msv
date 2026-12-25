@@ -27,6 +27,7 @@ class _LocalManagementScreenState extends ConsumerState<LocalManagementScreen> {
   List<Map<String, dynamic>> _studentProfiles = [];
   List<Map<String, dynamic>> _schoolClasses = [];
   String _directoryQuery = '';
+  String _schoolScope = '';
   bool loading = true;
   String studentClass = '';
   String studentGrade = '';
@@ -51,7 +52,7 @@ class _LocalManagementScreenState extends ConsumerState<LocalManagementScreen> {
         (ref.read(rolePermissionsProvider)[currentRole]?.contains(widget.module) ?? false);
   }
   bool get isDirectoryModule => const ['users', 'students', 'teachers', 'classes'].contains(widget.module);
-  String get keyName => 'v5_${widget.module}';
+  String get keyName => 'v5_${widget.module}${_schoolScope.isEmpty ? '' : '_$_schoolScope'}';
   String get title => _titles[widget.module] ?? 'مدیریت';
 
   @override
@@ -59,19 +60,20 @@ class _LocalManagementScreenState extends ConsumerState<LocalManagementScreen> {
   Future<void> _load() async {
     try {
       final p = await SharedPreferences.getInstance();
-      studentClass = p.getString('v5_student_class') ?? '';
+      _schoolScope = p.getString('daneshyar_vip12_active_school_id') ?? '';
+      studentClass = p.getString(_schoolScope.isEmpty ? 'v5_student_class' : 'v5_student_class_$_schoolScope') ?? '';
       parentChildName = p.getString('v8_parent_child_name') ?? '';
       parentChildClass = p.getString('v8_parent_child_class') ?? '';
 
       final profiles = await ref.read(storageProvider).getStudentProfiles();
       _studentProfiles = profiles;
-      final classesRaw = p.getString('daneshyar_v12_classes');
+      final classesRaw = p.getString(_schoolScope.isEmpty ? 'daneshyar_v12_classes' : 'daneshyar_v12_classes_$_schoolScope');
       if (classesRaw != null && classesRaw.isNotEmpty) {
         try {
           final decoded = jsonDecode(classesRaw) as List;
           _schoolClasses = decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
         } catch (_) {
-          await p.setString('daneshyar_corrupt_daneshyar_v12_classes', classesRaw);
+          await p.setString('daneshyar_corrupt_daneshyar_v12_classes${_schoolScope.isEmpty ? '' : '_$_schoolScope'}', classesRaw);
         }
       }
       final activeId = ref.read(activeStudentIdProvider) ?? p.getString('active_student_id');
