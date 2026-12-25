@@ -136,6 +136,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         if (!adminAuthed) return '/role/login?role=$role';
       }
 
+      if (loc == '/admin/schools' && role != 'organization_manager') {
+        return '/admin';
+      }
+
       if (loc == '/admin/permissions') {
         if (role != 'organization_manager' || !adminAuthed) {
           return '/admin';
