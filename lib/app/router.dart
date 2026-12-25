@@ -57,6 +57,7 @@ import '../features/admin/deputy_management_screen.dart';
 // of TeacherManagementScreen in this router.
 import '../features/admin/teacher_management_screen.dart';
 import '../features/admin/server_connection_screen.dart';
+import '../features/admin/offline_school_hub_screen.dart';
 
 import '../features/admin/curriculum_admin_screen.dart';
 import '../features/admin/video_management_screen.dart';
@@ -366,6 +367,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/admin',
         builder: (_, __) => const AdminDashboard(),
+      ),
+      GoRoute(
+        path: '/admin/schools',
+        builder: (_, __) => const OfflineSchoolHubScreen(),
       ),
       GoRoute(
         path: '/admin/content',
