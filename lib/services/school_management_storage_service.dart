@@ -56,6 +56,11 @@ class SchoolManagementStorageService {
   Future<void> migrateLegacyDataIfNeeded() async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(_migrationKey) == true) return;
+    // Never copy one school's legacy records into another school's workspace.
+    if ((prefs.getString('daneshyar_vip12_active_school_id') ?? '').isNotEmpty) {
+      await prefs.setBool(_migrationKey, true);
+      return;
+    }
 
     var teachers = await readTeachers();
     var attendance = await readAttendance();
@@ -119,13 +124,19 @@ class SchoolManagementStorageService {
   bool _validStatus(String? value) =>
       const {'حاضر', 'غایب', 'با تأخیر', 'موجه'}.contains(value);
 
-  Future<List<Map<String, dynamic>>> readTeachers() => _read(teachersKey);
-  Future<List<Map<String, dynamic>>> readAttendance() => _read(attendanceKey);
+  Future<String> _scopedKey(String base) async {
+    final prefs = await SharedPreferences.getInstance();
+    final schoolId = prefs.getString('daneshyar_vip12_active_school_id') ?? '';
+    return schoolId.isEmpty ? base : '${base}_${schoolId}';
+  }
+
+  Future<List<Map<String, dynamic>>> readTeachers() async => _read(await _scopedKey(teachersKey));
+  Future<List<Map<String, dynamic>>> readAttendance() async => _read(await _scopedKey(attendanceKey));
   Future<List<Map<String, dynamic>>> readLegacyRows(String key) => _read(key);
 
-  Future<void> saveTeachers(List<Map<String, dynamic>> rows) =>
-      _write(teachersKey, rows);
+  Future<void> saveTeachers(List<Map<String, dynamic>> rows) async =>
+      _write(await _scopedKey(teachersKey), rows);
 
-  Future<void> saveAttendance(List<Map<String, dynamic>> rows) =>
-      _write(attendanceKey, rows);
+  Future<void> saveAttendance(List<Map<String, dynamic>> rows) async =>
+      _write(await _scopedKey(attendanceKey), rows);
 }
