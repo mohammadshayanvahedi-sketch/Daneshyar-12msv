@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:crypto/crypto.dart';
+import 'role_auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Local single-device directory. Codes are salted hashes and bound to usernames.
@@ -14,8 +14,7 @@ class OfflineSchoolDirectory {
     return base64Encode(List<int>.generate(24, (_) => r.nextInt(256)));
   }
 
-  String _hash(String code, String salt) =>
-      base64Encode(Hmac(sha256, utf8.encode(code)).convert(utf8.encode(salt)).bytes);
+  String _hash(String code, String salt) => Pbkdf2.hash(code, salt);
 
   Future<Map<String, dynamic>> _read() async {
     final p = await SharedPreferences.getInstance();
@@ -74,15 +73,16 @@ class OfflineSchoolDirectory {
     return null;
   }
 
-  Future<void> createSchool({required String schoolName, required String managerName, required String username, required String code}) async {
+  Future<String> createSchool({required String schoolName, required String managerName, required String username}) async {
     final data = await _read();
     if (data['organization'] == null) throw StateError('ابتدا مدیر مجموعه باید ساخته شود.');
     final schools = (data['schools'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    if (schoolName.trim().isEmpty || managerName.trim().isEmpty || username.trim().isEmpty || code.trim().length < 6) {
-      throw ArgumentError('همه فیلدها را کامل کن؛ کد باید حداقل ۶ رقم باشد.');
+    if (schoolName.trim().isEmpty || managerName.trim().isEmpty || username.trim().isEmpty) {
+      throw ArgumentError('نام مدرسه، نام مدیر و نام کاربری را کامل کن.');
     }
     final used = schools.any((s) => (s['manager'] as Map?)?['username'] == username.trim());
     if (used || (data['organization'] as Map)['username'] == username.trim()) throw StateError('این نام کاربری قبلاً استفاده شده است.');
+    final code = (10000000 + math.Random.secure().nextInt(90000000)).toString();
     final salt = _salt();
     schools.add({
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
@@ -92,6 +92,7 @@ class OfflineSchoolDirectory {
     });
     data['schools'] = schools;
     await _write(data);
+    return code;
   }
 
   Future<List<Map<String, dynamic>>> schools() async {
