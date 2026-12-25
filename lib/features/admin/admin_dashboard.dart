@@ -23,7 +23,7 @@ class AdminDashboard extends ConsumerWidget {
         .fold<int>(0, (acc, subject) => acc + subject.chapters.length);
     final contentCount = ref.watch(learningContentProvider).length;
     final currentRole = ref.watch(roleProvider);
-    final visibleSections = currentRole == 'organization_manager' ? _sections : _sections.where((s) => s.title != 'مدیریت سطح دسترسی' && s.title != 'تنظیمات عمومی اپ').toList();
+    final visibleSections = currentRole == 'organization_manager' ? _sections : _sections.where((s) => s.title != 'مدیریت سطح دسترسی' && s.title != 'تنظیمات عمومی اپ' && s.title != 'مدارس و مدیران مجموعه').toList();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
