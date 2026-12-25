@@ -21,6 +21,7 @@ class RoleLoginScreen extends ConsumerStatefulWidget {
 class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
   final _password = TextEditingController();
   final _username = TextEditingController();
+  final _schoolName = TextEditingController();
   final _directory = OfflineSchoolDirectory();
   bool get _usesPersonnelCode => widget.role == 'school_manager' || widget.role == 'organization_manager';
   final _auth = RoleAuthService();
@@ -34,6 +35,7 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
   void dispose() {
     _password.dispose();
     _username.dispose();
+    _schoolName.dispose();
     super.dispose();
   }
 
@@ -41,7 +43,7 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
     if (_busy) return;
     setState(() { _busy = true; _error = null; });
     final account = _usesPersonnelCode
-        ? await _directory.authenticate(widget.role, _username.text, _password.text)
+        ? await _directory.authenticate(widget.role, _username.text, _password.text, schoolName: _schoolName.text)
         : null;
     final result = _usesPersonnelCode
         ? RoleAuthResult(success: account != null, error: 'نام کاربری یا کد پرسنلی معتبر نیست.')
@@ -206,6 +208,10 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
                 GlassCard(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (_usesPersonnelCode) ...[
                     TextField(controller: _username, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'نام کاربری', prefixIcon: Icon(Icons.person_outline_rounded))),
+                    if (widget.role == 'school_manager') ...[
+                      const SizedBox(height: 10),
+                      TextField(controller: _schoolName, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'نام مدرسه', prefixIcon: Icon(Icons.school_outlined))),
+                    ],
                     const SizedBox(height: 10),
                   ],
                   TextField(
