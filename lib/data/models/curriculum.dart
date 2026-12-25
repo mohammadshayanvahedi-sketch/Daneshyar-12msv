@@ -115,6 +115,7 @@ class CurriculumSubject {
     this.coverImageUrl,
     this.visualStyle = 'auto',
     this.openingEffect = 'fade',
+    this.symbolEffect = 'none',
     this.archived = false,
     this.chapters = const [],
   });
@@ -138,6 +139,8 @@ class CurriculumSubject {
   final String visualStyle;
   /// Student-facing book opening animation preset.
   final String openingEffect;
+  /// Explicit manager-selected animated subject symbol preset.
+  final String symbolEffect;
   final bool archived;
 
   final List<CurriculumChapter> chapters;
@@ -154,6 +157,7 @@ class CurriculumSubject {
         'coverImageUrl': coverImageUrl,
         'visualStyle': visualStyle,
         'openingEffect': openingEffect,
+        'symbolEffect': symbolEffect,
         'archived': archived,
         'chapters': chapters.map((c) => c.toJson()).toList(),
       };
@@ -175,6 +179,7 @@ class CurriculumSubject {
       coverImageUrl: json['coverImageUrl'] as String?,
       visualStyle: json['visualStyle'] as String? ?? 'auto',
       openingEffect: json['openingEffect'] as String? ?? 'fade',
+      symbolEffect: json['symbolEffect'] as String? ?? 'none',
       archived: json['archived'] as bool? ?? false,
       chapters: (json['chapters'] as List? ?? const [])
           .whereType<Map>()
@@ -195,6 +200,7 @@ class CurriculumSubject {
     String? coverImageUrl,
     String? visualStyle,
     String? openingEffect,
+    String? symbolEffect,
     bool? archived,
     String? edition,
     String? sourceUrl,
@@ -210,6 +216,7 @@ class CurriculumSubject {
         coverImageUrl: coverImageUrl ?? this.coverImageUrl,
         visualStyle: visualStyle ?? this.visualStyle,
         openingEffect: openingEffect ?? this.openingEffect,
+        symbolEffect: symbolEffect ?? this.symbolEffect,
         archived: archived ?? this.archived,
         edition: edition ?? this.edition,
         sourceUrl: sourceUrl ?? this.sourceUrl,

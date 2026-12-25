@@ -38,6 +38,17 @@ void main() {
     expect(normalizeClassroomScope('10 تجربي 1'), '10 تجربی 1');
   });
 
+  test('learning resource can target every class in the same grade and track', () {
+    final item = LearningContent(
+      id: 'all-grade-classes', subjectId: 'biology-10', type: 'note',
+      title: 'جزوه مشترک', body: 'متن', chapterNumber: 1,
+      allClassesInGradeTrack: true, updatedAt: DateTime(2026, 12, 26),
+    );
+    final restored = LearningContent.fromJson(item.toJson());
+    expect(restored.allClassesInGradeTrack, isTrue);
+    expect(restored.classId, isNull);
+  });
+
   test('learning resource preserves exact classroom scope', () {
     final item = LearningContent(
       id: 'resource-1',
@@ -56,6 +67,7 @@ void main() {
 
     final restored = LearningContent.fromJson(item.toJson());
     expect(restored.classId, '10 تجربی 1');
+    expect(restored.allClassesInGradeTrack, isFalse);
     expect(restored.pageNumber, 27);
     expect(restored.lessonTitle, 'ساختار یاخته');
     expect(restored.attachmentPath, '/app/docs/biology.pdf');

@@ -388,12 +388,34 @@ class _MusicScreenState extends ConsumerState<MusicScreen> {
               Flexible(child: ListView.builder(
                 shrinkWrap: true,
                 itemCount: tracks.length,
-                itemBuilder: (_, i) => ListTile(
-                  leading: const Icon(Icons.music_note_rounded, color: AppColors.blue),
-                  title: Text(tracks[i]['title']?.toString() ?? 'آهنگ'),
-                  trailing: IconButton(icon: const Icon(Icons.play_arrow_rounded),
-                    onPressed: () { Navigator.pop(ctx); _playTrack(tracks[i], i, playlistIndex: index); }),
-                ),
+                itemBuilder: (_, i) {
+                  final cover = tracks[i]['coverPath']?.toString();
+                  final active = _activePlaylistIndex == index && _playlistIndex == i;
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 7),
+                    decoration: BoxDecoration(
+                      color: active ? AppColors.purple.withOpacity(.13) : AppColors.bgAlt.withOpacity(.55),
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(color: active ? AppColors.purple.withOpacity(.55) : AppColors.stroke),
+                    ),
+                    child: ListTile(
+                      leading: ClipRRect(
+                        borderRadius: BorderRadius.circular(9),
+                        child: cover != null && File(cover).existsSync()
+                            ? Image.file(File(cover), width: 42, height: 42, fit: BoxFit.cover)
+                            : Container(width: 42, height: 42, color: AppColors.blue.withOpacity(.12),
+                                alignment: Alignment.center,
+                                child: Icon(active ? Icons.graphic_eq_rounded : Icons.music_note_rounded,
+                                    color: active ? AppColors.purple : AppColors.blue)),
+                      ),
+                      title: Text(tracks[i]['title']?.toString() ?? 'آهنگ', maxLines: 1, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(active ? 'در حال پخش' : 'آماده پخش', style: AppTextStyles.caption),
+                      trailing: Icon(active ? Icons.equalizer_rounded : Icons.play_circle_outline_rounded,
+                          color: active ? AppColors.purple : AppColors.blue),
+                      onTap: () { Navigator.pop(ctx); _playTrack(tracks[i], i, playlistIndex: index); },
+                    ),
+                  );
+                },
               )),
             const SizedBox(height: 8),
             Row(children: [

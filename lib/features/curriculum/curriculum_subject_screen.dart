@@ -13,6 +13,7 @@ import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/dana_guide.dart';
 import '../../data/models/curriculum.dart';
 import '../../core/widgets/academic_backdrop.dart';
+import '../../core/widgets/subject_symbol_overlay.dart';
 import '../teacher/teacher_scope.dart';
 
 class CurriculumSubjectScreen extends ConsumerStatefulWidget {
@@ -220,7 +221,19 @@ class _CurriculumSubjectScreenState extends ConsumerState<CurriculumSubjectScree
   }
 
   Widget _animatedBookEntry(CurriculumSubject subject, bool animations, Widget child) {
-    if (!animations || subject.openingEffect == 'none') return child;
+    final symbolSet = subjectSymbolSetFromId(subject.symbolEffect);
+    final decoratedChild = symbolSet == null || !animations
+        ? child
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              child,
+              Positioned.fill(
+                child: SubjectSymbolOverlay(set: symbolSet, enabled: true),
+              ),
+            ],
+          );
+    if (!animations || subject.openingEffect == 'none') return decoratedChild;
     return TweenAnimationBuilder<double>(
       key: ValueKey('${subject.id}_${subject.openingEffect}_$animations'),
       tween: Tween(begin: 0, end: 1),
@@ -250,7 +263,7 @@ class _CurriculumSubjectScreenState extends ConsumerState<CurriculumSubjectScree
               scale: scale,
               child: DecoratedBox(
                 decoration: BoxDecoration(boxShadow: glow),
-                child: child,
+                child: decoratedChild,
               ),
             ),
           ),

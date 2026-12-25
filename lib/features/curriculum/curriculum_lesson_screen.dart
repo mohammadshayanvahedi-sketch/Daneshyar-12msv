@@ -65,6 +65,7 @@ class CurriculumLessonScreen extends ConsumerWidget {
         return false;
       }
       if (role == 'student' &&
+          !item.allClassesInGradeTrack &&
           (studentClassId == null ||
               studentClassId.isEmpty ||
               normalizeClassroomScope(item.classId) != studentClassId)) {

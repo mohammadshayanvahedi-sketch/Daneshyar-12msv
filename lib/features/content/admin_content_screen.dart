@@ -77,7 +77,7 @@ class _AdminContentScreenState extends ConsumerState<AdminContentScreen> {
     }
     final visible = contents.where((c) =>
         subjectIds.contains(c.subjectId) &&
-        (role != 'teacher' || (teacher?.classes.any((assigned) => normalizeClassroomScope(assigned) == normalizeClassroomScope(c.classId)) ?? false)))
+        (role != 'teacher' || (c.allClassesInGradeTrack || (teacher?.classes.any((assigned) => normalizeClassroomScope(assigned) == normalizeClassroomScope(c.classId)) ?? false))))
       .toList()
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
@@ -265,6 +265,7 @@ class _AdminContentScreenState extends ConsumerState<AdminContentScreen> {
           (assignedClasses.isNotEmpty ? assignedClasses.first : ''),
     );
     var selectedClass = classController.text.trim();
+    var allClassesInGradeTrack = existing?.allClassesInGradeTrack ?? false;
     var grade = existing == null ? _grade : allSubjects.firstWhere((s) => s.id == existing.subjectId, orElse: () => allSubjects.first).grade;
     var track = existing == null ? _track : allSubjects.firstWhere((s) => s.id == existing.subjectId, orElse: () => allSubjects.first).track;
     var available = allSubjects.where((s) => s.grade == grade && s.track == track).toList();
@@ -322,7 +323,15 @@ class _AdminContentScreenState extends ConsumerState<AdminContentScreen> {
               items: [for (final t in allowedTracks) DropdownMenuItem(value: t, child: Text(t.title))],
               onChanged: (v) => setDialog(() { track = v ?? track; }),
             ),
-            if (classOptions.isNotEmpty)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: allClassesInGradeTrack,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: const Text('همه کلاس‌های این پایه و رشته'),
+              subtitle: const Text('محتوا برای تمام کلاس‌های همین پایه و رشته نمایش داده می‌شود.'),
+              onChanged: (value) => setDialog(() => allClassesInGradeTrack = value ?? false),
+            ),
+            if (!allClassesInGradeTrack && classOptions.isNotEmpty)
               DropdownButtonFormField<String>(
                 value: classOptions.firstWhere(
                   (value) => normalizeClassroomScope(value) == normalizeClassroomScope(selectedClass),
@@ -332,7 +341,7 @@ class _AdminContentScreenState extends ConsumerState<AdminContentScreen> {
                 items: [for (final value in classOptions) DropdownMenuItem(value: value, child: Text(classLabel(value)))],
                 onChanged: (v) => setDialog(() => selectedClass = v ?? selectedClass),
               )
-            else
+            else if (!allClassesInGradeTrack)
               TextField(
                 controller: classController,
                 textDirection: TextDirection.rtl,
@@ -433,7 +442,7 @@ class _AdminContentScreenState extends ConsumerState<AdminContentScreen> {
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
             FilledButton.icon(
               onPressed: () async {
-                if (available.isEmpty || title.text.trim().isEmpty || selectedClass.trim().isEmpty) return;
+                if (available.isEmpty || title.text.trim().isEmpty || (!allClassesInGradeTrack && selectedClass.trim().isEmpty)) return;
                 final item = LearningContent(
                   id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
                   subjectId: subjectId,
@@ -446,7 +455,8 @@ class _AdminContentScreenState extends ConsumerState<AdminContentScreen> {
                   attachmentPath: removeAttachment ? null : attachmentPath,
                   attachmentName: removeAttachment ? null : attachmentName,
                   lessonTitle: lessonTitle,
-                  classId: selectedClass.trim(),
+                  classId: allClassesInGradeTrack ? null : selectedClass.trim(),
+                  allClassesInGradeTrack: allClassesInGradeTrack,
                   term: type == 'question' ? term : null,
                   updatedAt: DateTime.now(),
                 );

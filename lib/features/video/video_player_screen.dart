@@ -81,7 +81,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       String? id;
       if (host == 'youtu.be') {
         id = source.pathSegments.isEmpty ? null : source.pathSegments.first;
-      } else if (source.pathSegments.isNotEmpty && source.pathSegments.first == 'embed') {
+      } else if (source.pathSegments.isNotEmpty &&
+          const ['embed', 'shorts', 'live', 'v'].contains(source.pathSegments.first)) {
         id = source.pathSegments.length > 1 ? source.pathSegments[1] : null;
       } else {
         id = source.queryParameters['v'];
@@ -143,12 +144,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             Text(widget.video.description!, style: AppTextStyles.bodyMuted),
           ],
           const SizedBox(height: 14),
-          if (_error != null)
-            FilledButton.icon(
-              onPressed: _openExternal,
-              icon: const Icon(Icons.open_in_new_rounded),
-              label: const Text('باز کردن لینک در مرورگر'),
-            ),
+          OutlinedButton.icon(
+            onPressed: _openExternal,
+            icon: const Icon(Icons.open_in_new_rounded),
+            label: const Text('باز کردن ویدئو در مرورگر'),
+          ),
         ],
       ),
     );
