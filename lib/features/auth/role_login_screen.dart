@@ -49,7 +49,7 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
 
     if (result.success) {
       if (account != null) {
-        ref.read(displayNameProvider.notifier).state = account['name'].toString();
+        await ref.read(displayNameProvider.notifier).set(account['name'].toString());
       }
       ref.read(adminAuthedProvider.notifier).state = true;
       await ref.read(roleProvider.notifier).setRole(widget.role);
