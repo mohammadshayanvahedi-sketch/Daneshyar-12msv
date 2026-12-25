@@ -14,6 +14,7 @@ class LearningContent {
     this.attachmentName,
     this.lessonTitle,
     this.classId,
+    this.allClassesInGradeTrack = false,
     this.term,
     required this.updatedAt,
   });
@@ -36,6 +37,8 @@ class LearningContent {
   final String? lessonTitle;
   /// Optional exact classroom scope. Unscoped legacy content is hidden from students.
   final String? classId;
+  /// When true, the resource is shared with every classroom in its subject's grade and track.
+  final bool allClassesInGradeTrack;
   /// Optional exam term for sample-question resources.
   final String? term;
   final DateTime updatedAt;
@@ -53,6 +56,7 @@ class LearningContent {
         'attachmentName': attachmentName,
         'lessonTitle': lessonTitle,
         'classId': classId,
+        'allClassesInGradeTrack': allClassesInGradeTrack,
         'term': term,
         'updatedAt': updatedAt.toIso8601String(),
       };
@@ -71,6 +75,7 @@ class LearningContent {
       attachmentName: json['attachmentName'] as String?,
       lessonTitle: json['lessonTitle'] as String?,
       classId: json['classId'] as String?,
+      allClassesInGradeTrack: json['allClassesInGradeTrack'] as bool? ?? false,
       term: json['term'] as String?,
       updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
@@ -95,6 +100,7 @@ class LearningContent {
     bool clearLesson = false,
     String? classId,
     bool clearClass = false,
+    bool? allClassesInGradeTrack,
     String? term,
     bool clearTerm = false,
   }) =>
@@ -111,6 +117,7 @@ class LearningContent {
         attachmentName: clearAttachment ? null : (attachmentName ?? this.attachmentName),
         lessonTitle: clearLesson ? null : (lessonTitle ?? this.lessonTitle),
         classId: clearClass ? null : (classId ?? this.classId),
+        allClassesInGradeTrack: allClassesInGradeTrack ?? this.allClassesInGradeTrack,
         term: clearTerm ? null : (term ?? this.term),
         updatedAt: DateTime.now(),
       );

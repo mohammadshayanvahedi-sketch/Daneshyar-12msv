@@ -47,14 +47,20 @@ class _VideoLibraryScreenState extends ConsumerState<VideoLibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final allVideos = ref.watch(videosProvider).where((v) => v.published);
-    final videos = (_grade == null || _track == null || _track!.isEmpty)
+    final normalizedTrack = switch ((_track ?? '').trim().toLowerCase()) {
+      'تجربی' || 'علوم تجربی' || 'exp' => 'experimental',
+      'ریاضی' || 'ریاضی و فیزیک' || 'mathematics' => 'math',
+      'انسانی' || 'علوم انسانی' => 'humanities',
+      final value => value,
+    };
+    final normalizedClass = _className.trim().replaceAll('ي', 'ی').replaceAll('ك', 'ک');
+    final videos = (_grade == null || normalizedTrack.isEmpty)
         ? <VideoItem>[]
-        : allVideos.where((v) =>
-            v.grade == _grade &&
-            v.track == _track &&
-            _className.isNotEmpty &&
-            v.classId == _className
-          ).toList();
+        : allVideos.where((v) {
+            if (v.grade != _grade || (v.track ?? '').trim().toLowerCase() != normalizedTrack) return false;
+            final targetClass = (v.classId ?? '').trim().replaceAll('ي', 'ی').replaceAll('ك', 'ک');
+            return targetClass.isEmpty || (normalizedClass.isNotEmpty && targetClass == normalizedClass);
+          }).toList();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -136,7 +142,7 @@ class _VideoLibraryScreenState extends ConsumerState<VideoLibraryScreen> {
   }
 
   Future<void> _play(BuildContext context, VideoItem v) async {
-    final uri = Uri.tryParse(v.url);
+    final uri = Uri.tryParse(v.embedUrl?.trim().isNotEmpty == true ? v.embedUrl!.trim() : v.url.trim());
     if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
       _message(context, 'لینک ویدیو نامعتبر است.');
       return;

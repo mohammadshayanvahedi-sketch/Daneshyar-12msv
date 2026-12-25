@@ -20,6 +20,7 @@ void main() {
       textbookTitle: 'کتاب زیست یازدهم',
       visualStyle: 'biology',
       openingEffect: 'slide',
+      symbolEffect: 'biology',
       chapters: const [
         CurriculumChapter(number: 1, title: 'تنظیم عصبی'),
       ],
@@ -30,6 +31,7 @@ void main() {
     expect(restored[subject.id]?.title, subject.title);
     expect(restored[subject.id]?.chapters.single.title, 'تنظیم عصبی');
     expect(restored[subject.id]?.openingEffect, 'slide');
+    expect(restored[subject.id]?.symbolEffect, 'biology');
   });
 
   test('book presentation presets survive local serialization', () {
@@ -47,6 +49,7 @@ void main() {
     final restored = CurriculumSubject.fromJson(subject.toJson());
     expect(restored.visualStyle, 'biology');
     expect(restored.openingEffect, 'glow');
+    expect(restored.symbolEffect, 'none');
     expect(restored.grade, AcademicGrade.grade10);
     expect(restored.track, AcademicTrack.experimental);
   });
@@ -65,5 +68,6 @@ void main() {
 
     expect(subject.visualStyle, 'auto');
     expect(subject.openingEffect, 'fade');
+    expect(subject.symbolEffect, 'none');
   });
 }

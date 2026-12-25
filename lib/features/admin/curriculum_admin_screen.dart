@@ -290,9 +290,11 @@ class _CurriculumAdminScreenState extends ConsumerState<CurriculumAdminScreen> {
   Future<Map<String, String>?> _chooseBookPreset({
     String visualStyle = 'auto',
     String openingEffect = 'fade',
+    String symbolEffect = 'none',
   }) async {
     var style = visualStyle;
     var effect = openingEffect;
+    var symbols = symbolEffect;
     const effectOptions = [
       ('none', 'بدون افکت', 'کتاب بدون حرکت باز می‌شود.', Icons.crop_square_rounded),
       ('fade', 'محو و نمایان', 'کارت از شفاف به واضح تبدیل می‌شود.', Icons.blur_on_rounded),
@@ -351,6 +353,36 @@ class _CurriculumAdminScreenState extends ConsumerState<CurriculumAdminScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    Text('افکت نمادهای شناور درس', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text('این افکت مستقل از رنگ و نام درس انتخاب می‌شود و روی صفحه دانش‌آموز نمایش داده می‌شود.', style: AppTextStyles.caption),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      value: symbols,
+                      decoration: const InputDecoration(labelText: 'افکت نمادین'),
+                      items: const [
+                        DropdownMenuItem(value: 'none', child: Text('بدون نماد شناور')),
+                        DropdownMenuItem(value: 'math', child: Text('ریاضی • √ π ∑ × ÷')),
+                        DropdownMenuItem(value: 'biology', child: Text('زیست • برگ و DNA')),
+                        DropdownMenuItem(value: 'chemistry', child: Text('شیمی • مولکول و فرمول')),
+                        DropdownMenuItem(value: 'physics', child: Text('فیزیک • موج و انرژی')),
+                        DropdownMenuItem(value: 'logic', child: Text('منطق • نمادهای استدلال')),
+                        DropdownMenuItem(value: 'geography', child: Text('جغرافیا • زمین و جهت‌ها')),
+                        DropdownMenuItem(value: 'history', child: Text('تاریخ • آثار و زمان')),
+                        DropdownMenuItem(value: 'economics', child: Text('اقتصاد • نمودار و درصد')),
+                        DropdownMenuItem(value: 'sociology', child: Text('جامعه‌شناسی • جامعه')),
+                        DropdownMenuItem(value: 'psychology', child: Text('روان‌شناسی • ذهن')),
+                        DropdownMenuItem(value: 'law', child: Text('حقوق • ترازوی عدالت')),
+                        DropdownMenuItem(value: 'engineering', child: Text('فنی و مهندسی • چرخ‌دنده')),
+                        DropdownMenuItem(value: 'art', child: Text('هنر • نقش و قلم')),
+                        DropdownMenuItem(value: 'persian', child: Text('فارسی • قلم و نوشتار')),
+                        DropdownMenuItem(value: 'arabic', child: Text('عربی • نمادهای نوشتار')),
+                        DropdownMenuItem(value: 'english', child: Text('انگلیسی • حروف')),
+                        DropdownMenuItem(value: 'general', child: Text('عمومی • درخشش و ستاره')),
+                      ],
+                      onChanged: (value) => setDialog(() => symbols = value ?? symbols),
+                    ),
+                    const SizedBox(height: 16),
                     Text('انتخاب افکت بازشدن', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     Text('هر گزینه پیش‌نمایش تصویری دارد؛ افکت فقط برای همین درس ذخیره می‌شود.', style: AppTextStyles.caption),
@@ -375,6 +407,7 @@ class _CurriculumAdminScreenState extends ConsumerState<CurriculumAdminScreen> {
                 onPressed: () => Navigator.pop(ctx, {
                   'visualStyle': style,
                   'openingEffect': effect,
+                  'symbolEffect': symbols,
                 }),
                 icon: const Icon(Icons.check_rounded),
                 label: const Text('ذخیره برای این درس'),
@@ -420,6 +453,7 @@ class _CurriculumAdminScreenState extends ConsumerState<CurriculumAdminScreen> {
       textbookTitle: book, coverImageUrl: cover, verified: false,
       visualStyle: preset?['visualStyle'] ?? 'auto',
       openingEffect: preset?['openingEffect'] ?? 'fade',
+      symbolEffect: preset?['symbolEffect'] ?? 'none',
     ));
   }
 
@@ -492,6 +526,7 @@ class _CurriculumAdminScreenState extends ConsumerState<CurriculumAdminScreen> {
     final preset = await _chooseBookPreset(
       visualStyle: subject.visualStyle,
       openingEffect: subject.openingEffect,
+      symbolEffect: subject.symbolEffect,
     );
     if (!mounted) return;
     await ref.read(curriculumProvider.notifier).save(subject.copyWith(
@@ -502,6 +537,7 @@ class _CurriculumAdminScreenState extends ConsumerState<CurriculumAdminScreen> {
       coverImageUrl: cover ?? subject.coverImageUrl ?? '',
       visualStyle: preset?['visualStyle'] ?? subject.visualStyle,
       openingEffect: preset?['openingEffect'] ?? subject.openingEffect,
+      symbolEffect: preset?['symbolEffect'] ?? subject.symbolEffect,
     ));
   }
 

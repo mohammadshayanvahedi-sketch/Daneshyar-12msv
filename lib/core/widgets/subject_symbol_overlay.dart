@@ -14,6 +14,16 @@ enum SubjectSymbolSet {
   persian,
   arabic,
   english,
+  logic,
+  geography,
+  history,
+  economics,
+  sociology,
+  psychology,
+  law,
+  engineering,
+  art,
+  general,
 }
 
 extension SubjectSymbolSetData on SubjectSymbolSet {
@@ -33,6 +43,26 @@ extension SubjectSymbolSetData on SubjectSymbolSet {
         return ['✦', '☪', '✧', '❁', '★', '☆', '✶', '✷'];
       case SubjectSymbolSet.english:
         return ['A', 'B', 'C', '?', '!', '.', '"', ','];
+      case SubjectSymbolSet.logic:
+        return ['∴', '∵', '⊢', '⊨', '∀', '∃', '¬', '⇒'];
+      case SubjectSymbolSet.geography:
+        return ['🌍', '🧭', '⌖', '△', '≈', 'N', 'E', 'S'];
+      case SubjectSymbolSet.history:
+        return ['⌛', '🏛', '⚱', '✦', 'Ⅰ', 'Ⅱ', 'Ⅲ', '◈'];
+      case SubjectSymbolSet.economics:
+        return ['٪', '↗', '↘', '₮', '∑', '◉', '▤', '◇'];
+      case SubjectSymbolSet.sociology:
+        return ['◎', '◉', '◌', '⌘', '✧', '○', '◇', '↔'];
+      case SubjectSymbolSet.psychology:
+        return ['☼', '◉', '◌', '∿', '✧', '∞', '◇', '⌘'];
+      case SubjectSymbolSet.law:
+        return ['⚖', '§', '¶', '⚑', 'Ⅰ', 'Ⅱ', 'Ⅲ', '✦'];
+      case SubjectSymbolSet.engineering:
+        return ['⚙', '⌁', '⌖', '△', '◈', '∠', '⊙', '⌬'];
+      case SubjectSymbolSet.art:
+        return ['✎', '✦', '◈', '❋', '✿', '◌', '✧', '❖'];
+      case SubjectSymbolSet.general:
+        return ['✦', '✧', '◈', '◇', '○', '✺', '⌁', '✶'];
     }
   }
 
@@ -52,8 +82,27 @@ extension SubjectSymbolSetData on SubjectSymbolSet {
         return AppColors.arabic;
       case SubjectSymbolSet.english:
         return AppColors.english;
+      case SubjectSymbolSet.logic:
+      case SubjectSymbolSet.economics:
+      case SubjectSymbolSet.law:
+        return AppColors.glowYellow;
+      case SubjectSymbolSet.geography:
+      case SubjectSymbolSet.history:
+      case SubjectSymbolSet.sociology:
+      case SubjectSymbolSet.psychology:
+      case SubjectSymbolSet.engineering:
+      case SubjectSymbolSet.art:
+      case SubjectSymbolSet.general:
+        return AppColors.purple;
     }
   }
+}
+
+SubjectSymbolSet? subjectSymbolSetFromId(String id) {
+  for (final value in SubjectSymbolSet.values) {
+    if (value.name == id) return value;
+  }
+  return null;
 }
 
 class SubjectSymbolOverlay extends StatefulWidget {
