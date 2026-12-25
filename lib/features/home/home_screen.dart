@@ -12,6 +12,7 @@ import '../../app/theme/text_styles.dart';
 import '../../app/providers.dart';
 import '../../data/models/curriculum.dart';
 import '../music/music_screen.dart';
+import '../../services/offline_school_directory.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -35,7 +36,7 @@ class HomeScreen extends ConsumerWidget {
       children: [
         _header(context, displayName),
         const SizedBox(height: 20),
-        _welcomeCard(context),
+        _welcomeCard(context, ref),
         if (musicMeta.path != null) ...[
           const SizedBox(height: 14),
           _nowPlaying(context, ref, musicMeta.path!, musicMeta.title ?? 'موسیقی انتخاب‌شده', musicMeta.coverPath),
@@ -265,8 +266,12 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _welcomeCard(BuildContext context) {
-    return GlassCard(
+  Widget _welcomeCard(BuildContext context, WidgetRef ref) {
+    return FutureBuilder<Map<String, String>>(
+      future: OfflineSchoolDirectory().studentMessages(),
+      builder: (context, snapshot) {
+        final messages = snapshot.data ?? const {'welcome': 'به دانش‌یار خوش آمدی!', 'motivation': 'هر روز، یک قدم به دانایی نزدیک‌تر شو.'};
+        return GlassCard(
       padding: const EdgeInsets.all(20),
       gradient: LinearGradient(
         begin: Alignment.topRight,
@@ -281,12 +286,9 @@ class HomeScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('وقتشه بدرخشی ✨', style: AppTextStyles.h1),
+          Text(messages['welcome']!, style: AppTextStyles.h1),
           const SizedBox(height: 8),
-          const Text(
-            'قدم‌های کوچک امروز، نتیجه‌های بزرگ فردا. برنامه امروزت رو شروع کن.',
-            style: AppTextStyles.bodyMuted,
-          ),
+          Text(messages['motivation']!, style: AppTextStyles.bodyMuted),
           const SizedBox(height: 18),
           Row(
             children: [
@@ -312,6 +314,8 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+      },
     );
   }
 
