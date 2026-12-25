@@ -15,7 +15,6 @@ class _OfflineSchoolHubScreenState extends State<OfflineSchoolHubScreen> {
   final _school = TextEditingController();
   final _manager = TextEditingController();
   final _username = TextEditingController();
-  final _code = TextEditingController();
   final _welcome = TextEditingController();
   final _motivation = TextEditingController();
   List<Map<String, dynamic>> _schools = [];
@@ -29,13 +28,18 @@ class _OfflineSchoolHubScreenState extends State<OfflineSchoolHubScreen> {
     setState(() { _schools = rows; _welcome.text = messages['welcome']!; _motivation.text = messages['motivation']!; _loading = false; });
   }
   @override
-  void dispose() { _school.dispose(); _manager.dispose(); _username.dispose(); _code.dispose(); _welcome.dispose(); _motivation.dispose(); super.dispose(); }
+  void dispose() { _school.dispose(); _manager.dispose(); _username.dispose(); _welcome.dispose(); _motivation.dispose(); super.dispose(); }
   Future<void> _createSchool() async {
     try {
-      await _directory.createSchool(schoolName: _school.text, managerName: _manager.text, username: _username.text, code: _code.text);
-      _school.clear(); _manager.clear(); _username.clear(); _code.clear();
+      final code = await _directory.createSchool(schoolName: _school.text, managerName: _manager.text, username: _username.text);
+      _school.clear(); _manager.clear(); _username.clear();
       await _load();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('مدرسه و حساب مدیر با موفقیت ساخته شد.')));
+      if (mounted) await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.panel,
+        title: const Text('کد پرسنلی صادر شد'),
+        content: SelectableText('کد یک‌بار نمایش داده می‌شود. آن را در اختیار مدیر مدرسه قرار بده:\n\n$code', textAlign: TextAlign.center, style: AppTextStyles.h2.copyWith(color: AppColors.blue, letterSpacing: 2)),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('متوجه شدم'))],
+      ));
     } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Bad state: ', '')))); }
   }
   Future<void> _saveMessages() async {
@@ -57,7 +61,8 @@ class _OfflineSchoolHubScreenState extends State<OfflineSchoolHubScreen> {
         const SizedBox(height: 14),
         _field(_school, 'نام مدرسه'), _field(_manager, 'نام و نام خانوادگی مدیر مدرسه'),
         _field(_username, 'نام کاربری اختصاصی مدیر'),
-        _field(_code, 'کد پرسنلی (حداقل ۶ رقم)', secret: true),
+        Text('کد پرسنلی ۸ رقمی به‌صورت خودکار صادر می‌شود و به همین نام کاربری متصل خواهد بود.', style: AppTextStyles.caption),
+        const SizedBox(height: 8),
         GlassButton(label: 'ساخت مدرسه و ثبت مدیر', icon: Icons.add_business_rounded, onPressed: _createSchool),
       ])),
       const SizedBox(height: 14),
