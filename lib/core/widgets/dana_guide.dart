@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/theme/app_colors.dart';
 
 class DanaGuide extends StatefulWidget {
@@ -12,10 +13,22 @@ class DanaGuide extends StatefulWidget {
 
 class _DanaGuideState extends State<DanaGuide> {
   bool _entered = false;
+  bool _firstVisit = false;
+  bool _ready = false;
 
   @override
   void initState() {
     super.initState();
+    _prepareGuide();
+  }
+
+  Future<void> _prepareGuide() async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = 'daneshyar_dana_intro_seen_${widget.role}';
+    final seen = prefs.getBool(key) ?? false;
+    if (!seen) await prefs.setBool(key, true);
+    if (!mounted) return;
+    setState(() { _firstVisit = !seen; _ready = true; });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _entered = true);
     });
@@ -39,9 +52,19 @@ class _DanaGuideState extends State<DanaGuide> {
     }
   }
 
+  String get _roleTip => switch (widget.role) {
+    'student' => 'برای شروع، از کارت درس‌ها وارد فصل شو؛ ابزارهای مطالعه هم در دسترسی سریع هستند.',
+    'teacher' => 'از فهرست کلاس‌ها شروع کن؛ سپس محتوا، تکلیف و حضور و غیاب کلاس خودت را مدیریت کن.',
+    'deputy' => 'گزارش‌های حضور و غیاب را بررسی کن و موارد نیازمند تأیید را از بخش مربوطه پیگیری کن.',
+    'school_manager' => 'ابتدا اطلاعات مدرسه و کلاس‌ها را تکمیل کن؛ بعد حساب معلم‌ها و دسترسی‌ها را بساز.',
+    'organization_manager' || 'admin' => 'از بخش مدارس و مدیران، مدرسه بساز و برای هر مدیر نام کاربری و کد پرسنلی جدا صادر کن.',
+    _ => 'از کارت‌های هر بخش استفاده کن؛ راهنماهای همان صفحه مسیر انجام کار را نشان می‌دهند.',
+  };
+
   @override
   Widget build(BuildContext context) {
     final look = _look;
+    if (!_ready) return const SizedBox.shrink();
     final avatar = AnimatedSlide(
       offset: _entered ? Offset.zero : Offset(look.right ? -0.8 : 0.8, 0),
       duration: const Duration(milliseconds: 650),
@@ -49,14 +72,14 @@ class _DanaGuideState extends State<DanaGuide> {
       child: AnimatedOpacity(
         opacity: _entered ? 1 : 0,
         duration: const Duration(milliseconds: 350),
-        child: _DanaCharacter(color: look.color, outfit: look.outfit),
+        child: _DanaCharacter(color: look.color, outfit: look.outfit, pointing: _firstVisit),
       ),
     );
     final bubble = Expanded(child: AnimatedOpacity(
       opacity: _entered ? 1 : 0,
       duration: const Duration(milliseconds: 550),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        padding: EdgeInsets.symmetric(horizontal: _firstVisit ? 13 : 9, vertical: _firstVisit ? 11 : 7),
         decoration: BoxDecoration(
           color: AppColors.panel,
           borderRadius: BorderRadius.circular(16),
@@ -70,7 +93,13 @@ class _DanaGuideState extends State<DanaGuide> {
             Icon(Icons.tips_and_updates_outlined, size: 15, color: look.color),
           ]),
           const SizedBox(height: 5),
-          Text(widget.message, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.55)),
+          Text(widget.message, style: TextStyle(fontSize: _firstVisit ? 12 : 10, color: AppColors.textSecondary, height: 1.45)),
+          SizedBox(height: _firstVisit ? 7 : 3),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.touch_app_rounded, size: 15, color: look.color),
+            const SizedBox(width: 5),
+            Expanded(child: Text(_roleTip, style: TextStyle(fontSize: _firstVisit ? 11 : 10, color: look.color.withOpacity(.95), height: 1.35))),
+          ]),
         ]),
       ),
     ));
@@ -85,61 +114,71 @@ class _DanaGuideState extends State<DanaGuide> {
 }
 
 class _DanaCharacter extends StatelessWidget {
-  const _DanaCharacter({required this.color, required this.outfit});
+  const _DanaCharacter({required this.color, required this.outfit, required this.pointing});
   final Color color;
   final IconData outfit;
+  final bool pointing;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 66,
-    height: 78,
-    child: Stack(alignment: Alignment.topCenter, children: [
+    width: 82,
+    height: 92,
+    child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
       Positioned(bottom: 0, child: Container(
-        width: 48, height: 34,
+        width: 54, height: 39,
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [color.withOpacity(.95), color.withOpacity(.58)]),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(18), bottom: Radius.circular(12)),
-          border: Border.all(color: Colors.white.withOpacity(.5), width: 1.5),
+          gradient: LinearGradient(colors: [color.withOpacity(.95), color.withOpacity(.48)]),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: Colors.white.withOpacity(.42)),
+          boxShadow: [BoxShadow(color: color.withOpacity(.18), blurRadius: 12)],
         ),
-        child: Icon(outfit, color: Colors.white, size: 20),
+        child: Icon(outfit, color: Colors.white, size: 23),
       )),
-      Positioned(top: 0, child: Container(
-        width: 58, height: 58,
+      Positioned(top: 5, child: Container(
+        width: 61, height: 59,
         decoration: BoxDecoration(
-          color: const Color(0xFFFFE6D5),
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2.5),
-          boxShadow: [BoxShadow(color: color.withOpacity(.25), blurRadius: 9, offset: const Offset(0, 3))],
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [const Color(0xFF34445F), const Color(0xFF151D32)]),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withOpacity(.9), width: 2),
+          boxShadow: [BoxShadow(color: color.withOpacity(.25), blurRadius: 13)],
         ),
-        child: Stack(children: [
-          Positioned(top: 4, left: 7, right: 7, child: Container(
-            height: 15,
-            decoration: BoxDecoration(
-              color: const Color(0xFF39283B),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(18), bottom: Radius.circular(8)),
-            ),
-          )),
-          const Positioned(top: 24, left: 12, child: _DanaEye()),
-          const Positioned(top: 24, right: 12, child: _DanaEye()),
-          Positioned(bottom: 9, left: 0, right: 0, child: Center(child: Container(
-            width: 9, height: 4,
-            decoration: BoxDecoration(color: const Color(0xFF9B5361), borderRadius: BorderRadius.circular(5)),
-          ))),
-          Positioned(bottom: 8, left: 4, child: Container(width: 8, height: 5, decoration: BoxDecoration(color: const Color(0xFFFFA0A0).withOpacity(.65), borderRadius: BorderRadius.circular(8)))),
-          Positioned(bottom: 8, right: 4, child: Container(width: 8, height: 5, decoration: BoxDecoration(color: const Color(0xFFFFA0A0).withOpacity(.65), borderRadius: BorderRadius.circular(8)))),
+        child: Stack(alignment: Alignment.center, children: [
+          Positioned(top: -9, child: Container(width: 3, height: 12, color: color)),
+          Positioned(top: -1, child: Icon(Icons.circle, size: 8, color: color)),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _RobotEye(color: color), const SizedBox(width: 12), _RobotEye(color: color),
+          ]),
+          Positioned(bottom: 9, child: Container(width: 18, height: 3,
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)))),
         ]),
       )),
-      Positioned(top: 1, right: 3, child: Icon(Icons.star_rounded, color: color, size: 15)),
+      if (pointing) Positioned(right: -13, top: 26, child: Transform.rotate(
+        angle: -.72,
+        child: Container(width: 5, height: 65, decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFFFFE0A3), Color(0xFF9B6732)]),
+          borderRadius: BorderRadius.circular(4), border: Border.all(color: const Color(0xFFFFE8B8), width: .8),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(.28), blurRadius: 4)],
+        )),
+      )),
+      if (!pointing) Positioned(right: -1, bottom: 14, child: Icon(Icons.touch_app_rounded, color: color, size: 22)),
+      Positioned(left: 0, top: 0, child: Icon(Icons.auto_awesome_rounded, color: color, size: 14)),
     ]),
   );
 }
 
-class _DanaEye extends StatelessWidget {
-  const _DanaEye();
+class _RobotEye extends StatelessWidget {
+  const _RobotEye({required this.color});
+  final Color color;
   @override
   Widget build(BuildContext context) => Container(
-    width: 11, height: 13,
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-    child: Center(child: Container(width: 5, height: 7, decoration: const BoxDecoration(color: Color(0xFF5364A8), shape: BoxShape.circle))),
+    width: 10, height: 13,
+    decoration: BoxDecoration(
+      color: color.withOpacity(.16),
+      borderRadius: BorderRadius.circular(5),
+      border: Border.all(color: color, width: 1.4),
+      boxShadow: [BoxShadow(color: color.withOpacity(.3), blurRadius: 5)],
+    ),
   );
 }
+

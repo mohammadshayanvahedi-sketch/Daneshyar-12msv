@@ -23,7 +23,7 @@ class AdminDashboard extends ConsumerWidget {
         .fold<int>(0, (acc, subject) => acc + subject.chapters.length);
     final contentCount = ref.watch(learningContentProvider).length;
     final currentRole = ref.watch(roleProvider);
-    final visibleSections = currentRole == 'organization_manager' ? _sections : _sections.where((s) => s.title != 'مدیریت سطح دسترسی' && s.title != 'تنظیمات عمومی اپ').toList();
+    final visibleSections = currentRole == 'organization_manager' ? _sections : _sections.where((s) => s.title != 'مدیریت سطح دسترسی' && s.title != 'تنظیمات عمومی اپ' && s.title != 'مدارس و مدیران مجموعه').toList();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -155,7 +155,9 @@ class AdminDashboard extends ConsumerWidget {
   Widget _sectionTile(BuildContext context, _AdminSection s) {
     return GlassCard(
       onTap: () {
-        if (s.title == 'مدیریت معاونان') {
+        if (s.title == 'مدارس و مدیران مجموعه') {
+          context.push('/admin/schools');
+        } else if (s.title == 'مدیریت معاونان') {
           context.push('/admin/deputies');
         } else if (s.title == 'مدیریت سطح دسترسی') {
           context.push('/admin/permissions');
@@ -253,6 +255,7 @@ class _AdminSection {
 }
 
 const _sections = <_AdminSection>[
+  _AdminSection(icon: Icons.domain_add_rounded, title: 'مدارس و مدیران مجموعه', subtitle: 'ساخت مدرسه و صدور کد پرسنلی اختصاصی مدیر', color: AppColors.blue, iconParam: 'school'),
   _AdminSection(icon: Icons.menu_book_rounded, title: 'مدیریت درس‌ها و فصل‌ها', subtitle: 'افزودن، ویرایش و حذف درس', color: AppColors.blue, iconParam: 'school'),
   _AdminSection(icon: Icons.picture_as_pdf_rounded, title: 'مدیریت جزوه‌ها و منابع', subtitle: 'بارگذاری جزوه و فایل', color: AppColors.purple, iconParam: 'note'),
   _AdminSection(icon: Icons.play_circle_outline_rounded, title: 'مدیریت ویدیوها', subtitle: 'افزودن و مدیریت ویدیوهای آموزشی', color: AppColors.arabic, iconParam: 'video'),

@@ -27,6 +27,7 @@ class _LocalManagementScreenState extends ConsumerState<LocalManagementScreen> {
   List<Map<String, dynamic>> _studentProfiles = [];
   List<Map<String, dynamic>> _schoolClasses = [];
   String _directoryQuery = '';
+  String _schoolScope = '';
   bool loading = true;
   String studentClass = '';
   String studentGrade = '';
@@ -51,7 +52,7 @@ class _LocalManagementScreenState extends ConsumerState<LocalManagementScreen> {
         (ref.read(rolePermissionsProvider)[currentRole]?.contains(widget.module) ?? false);
   }
   bool get isDirectoryModule => const ['users', 'students', 'teachers', 'classes'].contains(widget.module);
-  String get keyName => 'v5_${widget.module}';
+  String get keyName => 'v5_${widget.module}${_schoolScope.isEmpty ? '' : '_$_schoolScope'}';
   String get title => _titles[widget.module] ?? 'مدیریت';
 
   @override
@@ -59,19 +60,20 @@ class _LocalManagementScreenState extends ConsumerState<LocalManagementScreen> {
   Future<void> _load() async {
     try {
       final p = await SharedPreferences.getInstance();
-      studentClass = p.getString('v5_student_class') ?? '';
+      _schoolScope = p.getString('daneshyar_vip12_active_school_id') ?? '';
+      studentClass = p.getString(_schoolScope.isEmpty ? 'v5_student_class' : 'v5_student_class_$_schoolScope') ?? '';
       parentChildName = p.getString('v8_parent_child_name') ?? '';
       parentChildClass = p.getString('v8_parent_child_class') ?? '';
 
       final profiles = await ref.read(storageProvider).getStudentProfiles();
       _studentProfiles = profiles;
-      final classesRaw = p.getString('daneshyar_v12_classes');
+      final classesRaw = p.getString(_schoolScope.isEmpty ? 'daneshyar_v12_classes' : 'daneshyar_v12_classes_$_schoolScope');
       if (classesRaw != null && classesRaw.isNotEmpty) {
         try {
           final decoded = jsonDecode(classesRaw) as List;
           _schoolClasses = decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
         } catch (_) {
-          await p.setString('daneshyar_corrupt_daneshyar_v12_classes', classesRaw);
+          await p.setString('daneshyar_corrupt_daneshyar_v12_classes${_schoolScope.isEmpty ? '' : '_$_schoolScope'}', classesRaw);
         }
       }
       final activeId = ref.read(activeStudentIdProvider) ?? p.getString('active_student_id');
@@ -224,7 +226,7 @@ class _LocalManagementScreenState extends ConsumerState<LocalManagementScreen> {
 
   Future<void> _saveAcademicClasses() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('daneshyar_v12_classes', jsonEncode(_schoolClasses));
+    await prefs.setString(_schoolScope.isEmpty ? 'daneshyar_v12_classes' : 'daneshyar_v12_classes_$_schoolScope', jsonEncode(_schoolClasses));
   }
 
   Future<void> _createAcademicClass() async {
@@ -829,6 +831,7 @@ class StudentToolsScreen extends StatefulWidget {
   @override State<StudentToolsScreen> createState() => _StudentToolsScreenState();
 }
 class _StudentToolsScreenState extends State<StudentToolsScreen> {
+  String _schoolScope = '';
   String studentClass = '';
   String parentChildName = '';
   String parentChildClass = '';
@@ -838,11 +841,11 @@ class _StudentToolsScreenState extends State<StudentToolsScreen> {
     ('attendance','وضعیت حضور و غیاب',Icons.fact_check_rounded),('chat','پیام به مدیر',Icons.chat_rounded),
   ];
   @override void initState() { super.initState(); _loadClass(); }
-  Future<void> _loadClass() async { final p = await SharedPreferences.getInstance(); if (mounted) setState(() => studentClass = p.getString('v5_student_class') ?? ''); }
+  Future<void> _loadClass() async { final p = await SharedPreferences.getInstance(); _schoolScope = p.getString('daneshyar_vip12_active_school_id') ?? ''; if (mounted) setState(() => studentClass = p.getString(_schoolScope.isEmpty ? 'v5_student_class' : 'v5_student_class_$_schoolScope') ?? ''); }
   Future<void> _chooseClass() async {
     final c = TextEditingController(text: studentClass);
     final value = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(title: const Text('کلاس من'), content: TextField(controller: c, textDirection: TextDirection.rtl, decoration: const InputDecoration(hintText: 'مثلاً ۱۰ تجربی ۱')), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('لغو')), TextButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('ذخیره'))]));
-    if (value != null && value.isNotEmpty) { final p = await SharedPreferences.getInstance(); await p.setString('v5_student_class', value); if (mounted) setState(() => studentClass = value); }
+    if (value != null && value.isNotEmpty) { final p = await SharedPreferences.getInstance(); await p.setString(_schoolScope.isEmpty ? 'v5_student_class' : 'v5_student_class_$_schoolScope', value); if (mounted) setState(() => studentClass = value); }
   }
   @override Widget build(BuildContext context) => Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(title: const Text('امکانات مدرسه')), body: ListView(padding: const EdgeInsets.all(18), children: [
     const DanaGuide(role: 'student', message: 'تکالیف و اطلاعیه‌های مخصوص کلاس خودت را از این بخش دنبال کن.'),
