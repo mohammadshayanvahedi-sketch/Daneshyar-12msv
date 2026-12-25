@@ -91,50 +91,62 @@ class _DanaCharacter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 66,
-    height: 78,
-    child: Stack(alignment: Alignment.topCenter, children: [
+    width: 82,
+    height: 92,
+    child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
       Positioned(bottom: 0, child: Container(
-        width: 48, height: 34,
+        width: 54, height: 39,
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [color.withOpacity(.95), color.withOpacity(.58)]),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(18), bottom: Radius.circular(12)),
-          border: Border.all(color: Colors.white.withOpacity(.5), width: 1.5),
+          gradient: LinearGradient(colors: [color.withOpacity(.95), color.withOpacity(.48)]),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: Colors.white.withOpacity(.42)),
+          boxShadow: [BoxShadow(color: color.withOpacity(.18), blurRadius: 12)],
         ),
-        child: Icon(outfit, color: Colors.white, size: 20),
+        child: Icon(outfit, color: Colors.white, size: 23),
       )),
-      Positioned(top: 0, child: Container(
-        width: 58, height: 58,
+      Positioned(top: 5, child: Container(
+        width: 61, height: 59,
         decoration: BoxDecoration(
-          color: const Color(0xFFFFE6D5),
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2.5),
-          boxShadow: [BoxShadow(color: color.withOpacity(.25), blurRadius: 9, offset: const Offset(0, 3))],
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [const Color(0xFF34445F), const Color(0xFF151D32)]),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withOpacity(.9), width: 2),
+          boxShadow: [BoxShadow(color: color.withOpacity(.25), blurRadius: 13)],
         ),
-        child: Stack(children: [
-          Positioned(top: 4, left: 7, right: 7, child: Container(
-            height: 15,
-            decoration: BoxDecoration(
-              color: const Color(0xFF39283B),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(18), bottom: Radius.circular(8)),
-            ),
-          )),
-          const Positioned(top: 24, left: 12, child: _DanaEye()),
-          const Positioned(top: 24, right: 12, child: _DanaEye()),
-          Positioned(bottom: 9, left: 0, right: 0, child: Center(child: Container(
-            width: 9, height: 4,
-            decoration: BoxDecoration(color: const Color(0xFF9B5361), borderRadius: BorderRadius.circular(5)),
-          ))),
-          Positioned(bottom: 8, left: 4, child: Container(width: 8, height: 5, decoration: BoxDecoration(color: const Color(0xFFFFA0A0).withOpacity(.65), borderRadius: BorderRadius.circular(8)))),
-          Positioned(bottom: 8, right: 4, child: Container(width: 8, height: 5, decoration: BoxDecoration(color: const Color(0xFFFFA0A0).withOpacity(.65), borderRadius: BorderRadius.circular(8)))),
+        child: Stack(alignment: Alignment.center, children: [
+          Positioned(top: -9, child: Container(width: 3, height: 12, color: color)),
+          Positioned(top: -1, child: Icon(Icons.circle, size: 8, color: color)),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _RobotEye(color: color), const SizedBox(width: 12), _RobotEye(color: color),
+          ]),
+          Positioned(bottom: 9, child: Container(width: 18, height: 3,
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)))),
         ]),
       )),
-      Positioned(top: 1, right: 3, child: Icon(Icons.star_rounded, color: color, size: 15)),
+      Positioned(right: -1, bottom: 14, child: Transform.rotate(
+        angle: -.55,
+        child: Icon(Icons.touch_app_rounded, color: color, size: 25),
+      )),
+      Positioned(left: 0, top: 0, child: Icon(Icons.auto_awesome_rounded, color: color, size: 14)),
     ]),
   );
 }
 
-class _DanaEye extends StatelessWidget {
+class _RobotEye extends StatelessWidget {
+  const _RobotEye({required this.color});
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 10, height: 13,
+    decoration: BoxDecoration(
+      color: color.withOpacity(.16),
+      borderRadius: BorderRadius.circular(5),
+      border: Border.all(color: color, width: 1.4),
+      boxShadow: [BoxShadow(color: color.withOpacity(.3), blurRadius: 5)],
+    ),
+  );
+}
+
   const _DanaEye();
   @override
   Widget build(BuildContext context) => Container(
