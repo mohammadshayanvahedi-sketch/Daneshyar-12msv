@@ -3,7 +3,7 @@ name: Build Android APK - Daneshyar VIP 12
 
 on:
   push:
-    branches: [main]
+    branches: [main, vip12-school-music-guide-upgrade]
     tags: ['v*']
   pull_request:
     branches: [main, feature/v12-teacher-portal-student-scope]
