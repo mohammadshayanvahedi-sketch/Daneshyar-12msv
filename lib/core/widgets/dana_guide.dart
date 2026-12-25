@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/theme/app_colors.dart';
 
 class DanaGuide extends StatefulWidget {
@@ -12,10 +13,22 @@ class DanaGuide extends StatefulWidget {
 
 class _DanaGuideState extends State<DanaGuide> {
   bool _entered = false;
+  bool _firstVisit = false;
+  bool _ready = false;
 
   @override
   void initState() {
     super.initState();
+    _prepareGuide();
+  }
+
+  Future<void> _prepareGuide() async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = 'daneshyar_dana_intro_seen_${widget.role}';
+    final seen = prefs.getBool(key) ?? false;
+    if (!seen) await prefs.setBool(key, true);
+    if (!mounted) return;
+    setState(() { _firstVisit = !seen; _ready = true; });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _entered = true);
     });
@@ -51,6 +64,7 @@ class _DanaGuideState extends State<DanaGuide> {
   @override
   Widget build(BuildContext context) {
     final look = _look;
+    if (!_ready) return const SizedBox.shrink();
     final avatar = AnimatedSlide(
       offset: _entered ? Offset.zero : Offset(look.right ? -0.8 : 0.8, 0),
       duration: const Duration(milliseconds: 650),
@@ -58,14 +72,14 @@ class _DanaGuideState extends State<DanaGuide> {
       child: AnimatedOpacity(
         opacity: _entered ? 1 : 0,
         duration: const Duration(milliseconds: 350),
-        child: _DanaCharacter(color: look.color, outfit: look.outfit),
+        child: _DanaCharacter(color: look.color, outfit: look.outfit, pointing: _firstVisit),
       ),
     );
     final bubble = Expanded(child: AnimatedOpacity(
       opacity: _entered ? 1 : 0,
       duration: const Duration(milliseconds: 550),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        padding: EdgeInsets.symmetric(horizontal: _firstVisit ? 13 : 9, vertical: _firstVisit ? 11 : 7),
         decoration: BoxDecoration(
           color: AppColors.panel,
           borderRadius: BorderRadius.circular(16),
@@ -79,12 +93,12 @@ class _DanaGuideState extends State<DanaGuide> {
             Icon(Icons.tips_and_updates_outlined, size: 15, color: look.color),
           ]),
           const SizedBox(height: 5),
-          Text(widget.message, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.55)),
-          const SizedBox(height: 7),
+          Text(widget.message, style: TextStyle(fontSize: _firstVisit ? 12 : 10, color: AppColors.textSecondary, height: 1.45)),
+          SizedBox(height: _firstVisit ? 7 : 3),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.touch_app_rounded, size: 15, color: look.color),
             const SizedBox(width: 5),
-            Expanded(child: Text(_roleTip, style: TextStyle(fontSize: 11, color: look.color.withOpacity(.95), height: 1.45))),
+            Expanded(child: Text(_roleTip, style: TextStyle(fontSize: _firstVisit ? 11 : 10, color: look.color.withOpacity(.95), height: 1.35))),
           ]),
         ]),
       ),
@@ -100,9 +114,10 @@ class _DanaGuideState extends State<DanaGuide> {
 }
 
 class _DanaCharacter extends StatelessWidget {
-  const _DanaCharacter({required this.color, required this.outfit});
+  const _DanaCharacter({required this.color, required this.outfit, required this.pointing});
   final Color color;
   final IconData outfit;
+  final bool pointing;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -138,10 +153,15 @@ class _DanaCharacter extends StatelessWidget {
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)))),
         ]),
       )),
-      Positioned(right: -1, bottom: 14, child: Transform.rotate(
-        angle: -.55,
-        child: Icon(Icons.touch_app_rounded, color: color, size: 25),
+      if (pointing) Positioned(right: -13, top: 26, child: Transform.rotate(
+        angle: -.72,
+        child: Container(width: 5, height: 65, decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFFFFE0A3), Color(0xFF9B6732)]),
+          borderRadius: BorderRadius.circular(4), border: Border.all(color: const Color(0xFFFFE8B8), width: .8),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(.28), blurRadius: 4)],
+        )),
       )),
+      if (!pointing) Positioned(right: -1, bottom: 14, child: Icon(Icons.touch_app_rounded, color: color, size: 22)),
       Positioned(left: 0, top: 0, child: Icon(Icons.auto_awesome_rounded, color: color, size: 14)),
     ]),
   );
@@ -162,11 +182,3 @@ class _RobotEye extends StatelessWidget {
   );
 }
 
-  const _DanaEye();
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 11, height: 13,
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-    child: Center(child: Container(width: 5, height: 7, decoration: const BoxDecoration(color: Color(0xFF5364A8), shape: BoxShape.circle))),
-  );
-}
